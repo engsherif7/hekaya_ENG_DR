@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حكايتنا ❤️</title>
+    <style>
+        :root {
+            --sea-blue: #a2d2ff;
+            --cancer-pink: #ffafcc;
+            --pearl-silver: #f8f9fa;
+        }
+
+        body { 
+            background: linear-gradient(135deg, var(--pearl-silver) 0%, var(--sea-blue) 50%, var(--cancer-pink) 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden;
+        }
+
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .page { display: none; width: 95%; max-width: 500px; padding: 30px; box-sizing: border-box; 
+                background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); 
+                border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.3);
+                box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1); }
+        
+        .active { display: block; animation: fadeIn 1s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        h1 { color: #4a4e69; font-size: 2rem; margin-bottom: 10px; }
+        .sub-title-date { color: #6d6875; font-size: 1.1rem; margin-bottom: 5px; font-weight: bold; }
+        .pink-text { color: #ff7096; font-size: 1.1rem; margin-bottom: 20px; font-weight: bold; }
+
+        .btn-container { position: relative; height: 250px; width: 100%; margin-top: 20px; }
+        .btn-main { padding: 15px 35px; border-radius: 50px; border: none; font-size: 18px; font-weight: bold; cursor: pointer; position: absolute; transition: all 0.4s ease; }
+
+        #yesBtn { right: 5%; top: 40%; background: linear-gradient(45deg, #ff8fab, #ff4d6d); color: white; }
+        #noBtn { left: 5%; top: 40%; background: #fff; color: #555; }
+
+        .counter { background: rgba(255, 255, 255, 0.5); padding: 15px; border-radius: 20px; margin-bottom: 20px; }
+        .unit-row { display: flex; justify-content: space-between; padding: 8px 15px; border-bottom: 1px solid rgba(255,255,255,0.3); font-size: 18px; font-weight: bold; color: #4a4e69; }
+        .unit-row span:last-child { color: #ff4d6d; font-size: 14px; }
+
+        .action-btn { background: rgba(255, 255, 255, 0.6); color: #4a4e69; border: 1px solid #fff; padding: 12px; border-radius: 15px; width: 100%; margin-top: 10px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .action-btn:hover { background: #ffafcc; color: white; }
+
+        .floating-item { position: fixed; bottom: -50px; animation: floatUp 7s infinite ease-in; z-index: -1; }
+        @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; } }
+
+        .birthday-text { font-size: 1.2rem; color: #4a4e69; margin: 20px 0; font-weight: bold; line-height: 1.5; }
+        .back-btn { background: #6d6875; color: white; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" src="music.mp3" loop></audio>
+
+    <div id="page1" class="page active">
+        <h1>بحبك ❤️ وإنتي؟</h1>
+        <div class="btn-container" id="area">
+            <button id="yesBtn" class="btn-main" onclick="handleYesClick()">بحبك</button>
+            <button id="noBtn" class="btn-main" onmouseover="moveNo()" onclick="trackAction('محاولة_ضغط_لا'); moveNo();">لا 😭</button>
+        </div>
+    </div>
+
+    <div id="page2" class="page">
+        <h1>💖 حكايتنا 💖</h1>
+        <div class="sub-title-date">أول يوم شوفتك فيه 27/8/2023</div>
+        <div class="pink-text">فات ع أول أجمل نظرة لأجمل عيون</div>
+        <div class="counter"><div id="timer"></div></div>
+        
+        <button class="action-btn" onclick="showHeartMsg()">❤️ كلمة من قلبي</button>
+        <button class="action-btn" onclick="showSurprise()">🌊 رحلة خيالية</button>
+        <button class="action-btn" onclick="goToBirthday()">🎁 يوم ميلادك</button>
+        <button class="action-btn" onclick="showPoem()">💌 ملحمة الجمال</button>
+    </div>
+
+    <div id="page3" class="page">
+        <h1>🎂 يوم ميلادك 🎂</h1>
+        <div class="birthday-text">11/7/2006 <br> فاضل ع أحلي يوم لأحلي دكتورة تتم 20 عام:</div>
+        <div class="counter"><div id="birthdayTimer"></div></div>
+        <button class="action-btn back-btn" onclick="backToStory()">العودة لحكايتنا</button>
+    </div>
+
+    <script>
+        // دالة تتبع الأكشن - الرابط الخاص بك مدمج هنا
+        function trackAction(actionName) {
+            const webhookURL = "https://webhook.site/f5b74a37-51e6-49fe-a55e-281dda76b1a1"; 
+            fetch(`${webhookURL}?action=${encodeURIComponent(actionName)}`, { mode: 'no-cors' })
+            .catch(e => console.log("tracked"));
+        }
+
+        // الأبيات مأخوذة بالكامل من ملف "ملحمة الجمال"
+        const heartMsgs = [
+            "بربك من حباك السحر شهدا .. وصاغ من عينيك الروح والجسدا",
+            "ومن أهداك هذا الحسن آياً .. فغدوت في فؤادي ذكراً ووردا",
+            "تغار الشمس إن لاحت لعشق .. فليس لها سوى خديك ندا",
+            "سبحان من سوى في عينيك جنته .. وأودع السحر والأجفان والمقلا",
+            "فيا نبع الجمال الروح ظمأى .. وقربك كوثر ينساب بردا",
+            "يا قبلة الروح إن ضلت مراكبها .. ويا ملاذ المنى لمن رام أو قصدا",
+            "وما الشعر الجميل سوى انعكاس .. لنورك حين يكتب أو يؤدى",
+            "مدت يدها، يا الله من ترف .. أعادت نبضه من بعد ما فقد",
+            "لا تحكي فعيناك استفاضت .. بشرح الحب والفؤاد أبدى",
+            "فلنمضي في الحب لا نخشى نوائبه .. ولا نخشى من الأيام صدا",
+            "لو كان حبك ناراً لست أطفئها .. بل أشهد الله قلبى عاش واتقدا",
+            "خذي عمري فداءً يا حياتي .. فما عاش الذي لم يفى وعدا"
+        ];
+
+        const epicPoem = [
+            "يقولونَ: صبراً.. والصبـرُ في عينيكِ مستحيلُ",
+            "أنا الذي أقفُ ثابتاً كالجبالِ أمامَ الجميع، لا أدري ما الذي يزلزلُ أركاني أمامكِ؟"
+        ];
+
+        const surprises = ["نروح السينما", "نروح الملاهي", "عزومة في مطعم رايق", "نروح كافيه ونخرج شوية"];
+
+        let heartIdx = 0, poemIdx = 0, surpriseIdx = 0;
+
+        function showHeartMsg() { 
+            alert(heartMsgs[heartIdx]); 
+            trackAction("قراءة_بيت_شعر_" + heartIdx);
+            heartIdx = (heartIdx + 1) % heartMsgs.length; 
+        }
+        function showPoem() { 
+            alert(epicPoem[poemIdx]); 
+            trackAction("قراءة_الملحمة_" + poemIdx);
+            poemIdx = (poemIdx + 1) % epicPoem.length; 
+        }
+        function showSurprise() { 
+            alert(surprises[surpriseIdx]); 
+            trackAction("عرض_اقتراح_خروجة_" + surpriseIdx);
+            surpriseIdx = (surpriseIdx + 1) % surprises.length; 
+        }
+
+        function moveNo() {
+            const noBtn = document.getElementById('noBtn');
+            const area = document.getElementById('area');
+            // الزرار هيفضل يهرب في نطاق المساحة المحددة
+            noBtn.style.left = Math.floor(Math.random() * (area.clientWidth - 100)) + 'px';
+            noBtn.style.top = Math.floor(Math.random() * (area.clientHeight - 50)) + 'px';
+        }
+
+        function handleYesClick() {
+            trackAction("وافقت_على_بحبك_البداية");
+            const music = document.getElementById('bgMusic');
+            music.play().catch(e => console.log("Audio issue"));
+            document.getElementById('page1').classList.remove('active');
+            document.getElementById('page2').classList.add('active');
+            startStory();
+        }
+
+        function startStory() {
+            setInterval(updateTimer, 1000);
+            setInterval(createFloatingItem, 400); 
+            updateTimer();
+        }
+
+        function updateTimer() {
+            const start = new Date('2023-08-27T18:30:00');
+            const now = new Date();
+            let diff = now - start;
+            const units = [
+                { val: Math.floor(diff / (1000*60*60*24*365.25)), label: "سنة" },
+                { val: Math.floor((diff / (1000*60*60*24*30.44)) % 12), label: "شهر" },
+                { val: Math.floor((diff / (1000*60*60*24)) % 30), label: "يوم" },
+                { val: Math.floor((diff / (1000*60*60)) % 24), label: "ساعة" },
+                { val: Math.floor((diff / (1000*60)) % 60), label: "دقيقة" },
+                { val: Math.floor((diff / 1000) % 60), label: "ثانية" }
+            ];
+            document.getElementById('timer').innerHTML = units.map(u => `<div class="unit-row"><span>${u.val}</span><span>${u.label}</span></div>`).join('');
+        }
+
+        function updateBirthdayTimer() {
+            const now = new Date();
+            let targetDate = new Date(2026, 6, 11); 
+            let diff = targetDate - now;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const units = [
+                { val: Math.floor(days/30.44), label: "شهر" }, 
+                { val: Math.floor(days%30.44), label: "يوم" }, 
+                { val: Math.floor((diff/(1000*60*60))%24), label: "ساعة" }, 
+                { val: Math.floor((diff/(1000*60))%60), label: "دقيقة" }, 
+                { val: Math.floor((diff/1000)%60), label: "ثانية" }
+            ];
+            document.getElementById('birthdayTimer').innerHTML = units.map(u => `<div class="unit-row"><span>${u.val}</span><span>${u.label}</span></div>`).join('');
+        }
+
+        function goToBirthday() { 
+            trackAction("فتحت_صفحة_يوم_الميلاد");
+            document.getElementById('page2').classList.remove('active'); 
+            document.getElementById('page3').classList.add('active'); 
+            updateBirthdayTimer(); 
+            setInterval(updateBirthdayTimer, 1000); 
+        }
+
+        function backToStory() { 
+            document.getElementById('page3').classList.remove('active'); 
+            document.getElementById('page2').classList.add('active'); 
+        }
+
+        function createFloatingItem() {
+            const item = document.createElement('div');
+            item.classList.add('floating-item');
+            item.innerHTML = Math.random() > 0.5 ? '❤️' : '✨';
+            item.style.left = Math.random() * 100 + 'vw';
+            item.style.animationDuration = Math.random() * 3 + 4 + 's';
+            document.body.appendChild(item);
+            setTimeout(() => item.remove(), 7000);
+        }
+    </script>
+</body>
+</html>
